@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>WHO DAT ? • Golden Era 88-98</title>
+    <style>
+        * { box-sizing: border-box; user-select: none; }
+
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1a, #020408);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            margin: 0;
+            padding: 16px;
+        }
+
+        .crt::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 255, 0, 0.02) 0px, rgba(0, 255, 0, 0.02) 2px, transparent 2px, transparent 4px);
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .game-container {
+            max-width: 900px;
+            width: 100%;
+            background: #000000cc;
+            backdrop-filter: blur(2px);
+            border: 4px solid #eaad48;
+            box-shadow: 0 0 0 2px #1e1a0a, 0 0 0 6px #7c5e2a, 0 15px 30px rgba(0,0,0,0.6);
+            padding: 16px 18px 24px;
+            border-radius: 36px 36px 28px 28px;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=Press+Start+2P&display=swap');
+
+        .wild-title {
+            font-family: 'Creepster', 'Impact', cursive;
+            font-size: 2.8rem;
+            letter-spacing: 4px;
+            text-align: center;
+            color: #f9da7a;
+            text-shadow: 3px 3px 0 #aa4c2c, 6px 6px 0 #1f1a06;
+            margin: 0 0 4px 0;
+        }
+
+        .subtitle {
+            font-family: 'Special Elite', monospace;
+            text-align: center;
+            color: #dbbf75;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            border-top: 1px solid #5a4a2a;
+            display: inline-block;
+            width: 100%;
+            padding-top: 6px;
+        }
+
+        .arcade-panel {
+            background: #0c0b16e8;
+            border: 2px solid #f0b04c;
+            border-radius: 28px;
+            padding: 12px;
+            margin: 12px 0;
+            transition: all 0.1s;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .score-board, .lives, .indices {
+            background: #010101;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            font-family: 'Courier New', monospace;
+            color: #8eff8e;
+            text-shadow: 0 0 4px #00cc33;
+        }
+
+        .lives span, .indices span { color: #ff8080; font-size: 1.4rem; }
+
+        .region-icon {
+            background: #1e1a0e;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-family: monospace;
+            color: #f5b642;
+        }
+
+        .word-display-area {
+            text-align: center;
+            background: #030108;
+            border-radius: 28px;
+            padding: 15px 8px;
+            margin: 10px 0;
+            border: 1px solid #ab7a32;
+            overflow-x: auto;
+        }
+
+        .graffiti-words-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .word-block {
+            background: #05020e;
+            padding: 6px 12px;
+            border-radius: 20px;
+            border-bottom: 2px solid #f6b83e;
+            display: inline-flex;
+            gap: 6px;
+            flex-wrap: nowrap;
+            justify-content: center;
+            max-width: 100%;
+            overflow-x: auto;
+        }
+
+        .letter-tile {
+            display: inline-block;
+            min-width: 1.8rem;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #cdd1d9;
+            background: #0a0812;
+            border-radius: 8px;
+            padding: 2px 4px;
+            white-space: nowrap;
+            transition: all 0.1s;
+        }
+
+        .letter-tile.revealed {
+            font-family: 'Courier New', monospace;
+            font-size: 1.3rem;
+            color: #ffcd7e;
+            background: #1a1520;
+            text-shadow: 0 0 2px #ffaa33;
+        }
+
+        /* Animations */
+        @keyframes popLetter {
+            0% { transform: scale(0.8); opacity: 0; }
+            60% { transform: scale(1.2); background: #ffaa33; color: #1f1a00; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .letter-pop {
+            animation: popLetter 0.2s ease-out forwards;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+            100% { transform: translateX(0); }
+        }
+        .shake-red {
+            animation: shake 0.15s ease-in-out 2;
+            background-color: #aa2222 !important;
+            transition: background 0.05s;
+        }
+
+        .flash-green {
+            animation: flashBgGreen 0.3s ease;
+        }
+        .flash-red {
+            animation: flashBgRed 0.3s ease;
+        }
+        .flash-gold {
+            animation: flashBgGold 0.4s ease;
+        }
+        @keyframes flashBgGreen {
+            0% { background-color: rgba(0,200,0,0); }
+            50% { background-color: rgba(0,200,0,0.4); }
+            100% { background-color: rgba(0,200,0,0); }
+        }
+        @keyframes flashBgRed {
+            0% { background-color: rgba(200,0,0,0); }
+            50% { background-color: rgba(200,0,0,0.5); }
+            100% { background-color: rgba(200,0,0,0); }
+        }
+        @keyframes flashBgGold {
+            0% { background-color: rgba(255,200,0,0); }
+            50% { background-color: rgba(255,200,0,0.4); }
+            100% { background-color: rgba(255,200,0,0); }
+        }
+
+        /* Toast */
+        .toast-achievement {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f5b642;
+            color: #1b1800;
+            font-family: 'Creepster', cursive;
+            font-size: 1.3rem;
+            padding: 10px 20px;
+            border-radius: 40px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            z-index: 2000;
+            white-space: nowrap;
+            animation: slideUpFade 2s ease forwards;
+            pointer-events: none;
+        }
+        @keyframes slideUpFade {
+            0% { opacity: 0; transform: translateX(-50%) translateY(30px); }
+            15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(-20px); visibility: hidden; }
+        }
+
+        .floating-points {
+            position: fixed;
+            font-family: 'Creepster', cursive;
+            font-size: 1.6rem;
+            color: #ffdd88;
+            text-shadow: 2px 2px 0 #aa3e1c;
+            pointer-events: none;
+            z-index: 2000;
+            animation: floatUp 1s ease-out forwards;
+        }
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(0.8); }
+            100% { opacity: 0; transform: translateY(-60px) scale(1.2); }
+        }
+
+        @media (max-width: 650px) {
+            .letter-tile { min-width: 1.5rem; font-size: 1.1rem; }
+            .letter-tile.revealed { font-size: 1.1rem; }
+            .word-block { gap: 4px; padding: 4px 8px; }
+            .wild-title { font-size: 2.2rem; }
+        }
+        @media (max-width: 480px) {
+            .letter-tile { min-width: 1.3rem; font-size: 1rem; }
+            .letter-tile.revealed { font-size: 1rem; }
+        }
+
+        .letters-hint {
+            font-family: 'Special Elite', monospace;
+            background: #211e12;
+            display: inline-block;
+            padding: 4px 16px;
+            border-radius: 60px;
+            font-size: 0.7rem;
+            margin-top: 10px;
+            color: #dbbf75;
+        }
+
+        .guess-area {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .guess-input {
+            flex: 2;
+            background: #0e0c14;
+            border: 2px solid #d8972e;
+            padding: 10px 16px;
+            font-size: 1rem;
+            font-family: 'Special Elite', monospace;
+            text-transform: uppercase;
+            color: #ffe3a3;
+            border-radius: 60px;
+            text-align: center;
+        }
+
+        button {
+            background: #3a2a12;
+            border: none;
+            padding: 0 20px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1rem;
+            color: #f5d27a;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #4f3a18;
+        }
+        button:active { transform: translateY(2px); box-shadow: 0 1px 0 #4f3a18; }
+        .tellmo-btn { background: #24423b; color: #caffb0; box-shadow: 0 3px 0 #1c5a46; }
+
+        .message-box {
+            background: #13100b;
+            margin: 12px 0;
+            padding: 8px;
+            border-radius: 28px;
+            font-family: 'Special Elite', monospace;
+            text-align: center;
+            color: #efd48b;
+            border-left: 6px solid #f5b642;
+            font-size: 0.85rem;
+        }
+
+        .roast-box {
+            background: #2a1a1a;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 28px;
+            font-family: 'Special Elite', monospace;
+            text-align: center;
+            color: #ffaa88;
+            border-left: 6px solid #ff6633;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+
+        .hall-of-fame { margin-top: 16px; background: #030109b3; border-radius: 28px; padding: 6px 12px; }
+        .hof-title { color: #f5b642; font-weight: bold; font-size: 1.1rem; border-bottom: 1px solid #e8b551; display: inline-block; }
+        .hof-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-family: monospace; font-size: 0.8rem; }
+        .achievements-badge { background: #16100b99; border-radius: 28px; padding: 6px 10px; margin: 10px 0 4px; display: flex; flex-wrap: wrap; gap: 6px; }
+        .achieve { background: #2f3320; border-radius: 30px; padding: 3px 10px; font-size: 0.65rem; color: #b8b07c; }
+        .achieve.unlocked { background: #f5b642; color: #1b1800; font-weight: bold; }
+        .footer { font-size: 0.65rem; text-align: center; margin-top: 12px; color: #bd9f60; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="crt">
+<div class="game-container">
+    <div class="wild-title">WHO DAT ?</div>
+    <div class="subtitle">TAG THE RHYME • GOLDEN ERA 88-98</div>
+    <div class="top-bar">
+        <div class="score-board">SCORE: <span id="totalScoreValue">0</span></div>
+        <div class="lives">❤️ <span id="livesLeft">3</span></div>
+        <div class="indices">🔍 <span id="indicesLeft">3</span></div>
+        <div class="region-icon" id="regionIcon">🌍 UNKNOWN</div>
+    </div>
+
+    <div class="arcade-panel">
+        <div class="word-display-area" id="wordDisplayArea"><div class="graffiti-words-container"></div></div>
+        <div class="letters-hint" id="lettersHint">🎤 FIRST LETTER REVEALED</div>
+    </div>
+
+    <div class="guess-area">
+        <input type="text" id="playerGuess" class="guess-input" placeholder="SPIT YOUR ANSWER" autocomplete="off">
+        <button id="submitGuess">SPIT</button>
+        <button id="tellMeMo" class="tellmo-btn">TELL ME MO'</button>
+    </div>
+
+    <div id="gameMessage" class="message-box">⚡ ENTER YOUR ARCADE NAME.</div>
+    <div id="roastBox" class="roast-box hidden"></div>
+
+    <div class="hall-of-fame"><div class="hof-title">🏆 HALL OF FAME 🏆</div><div id="hallOfFameList" class="hof-list">— LOADING —</div></div>
+    <div id="achievementsContainer" class="achievements-badge"></div>
+    <div class="footer">1 LETTER GIVEN • 3 INDICES MAX • EXTRA INDICE = LOSS</div>
+</div>
+
+<script>
+    // ==================== BASE DE DONNÉES ====================
+    const RAPPERS_DB = [
+        { name: "NAS", region: "east" }, { name: "BIGGIE", region: "east" }, { name: "JAY Z", region: "east" },
+        { name: "DMX", region: "east" }, { name: "BUSTA RHYMES", region: "east" }, { name: "REDMAN", region: "east" },
+        { name: "METHOD MAN", region: "east" }, { name: "GHOSTFACE KILLAH", region: "east" }, { name: "RAEKWON", region: "east" },
+        { name: "GZA", region: "east" }, { name: "RZA", region: "east" }, { name: "ODB", region: "east" },
+        { name: "INSPECTAH DECK", region: "east" }, { name: "MASTA KILLA", region: "east" }, { name: "U GOD", region: "east" },
+        { name: "CAPPADONNA", region: "east" }, { name: "KILLAH PRIEST", region: "east" }, { name: "MOBB DEEP", region: "east" },
+        { name: "PRODIGY", region: "east" }, { name: "HAVOC", region: "east" }, { name: "ONYX", region: "east" },
+        { name: "STICKY FINGAZ", region: "east" }, { name: "THE LOX", region: "east" }, { name: "JADAKISS", region: "east" },
+        { name: "BIG L", region: "east" }, { name: "LORD FINESSE", region: "east" }, { name: "O C", region: "east" },
+        { name: "GANG STARR", region: "east" }, { name: "GURU", region: "east" }, { name: "Q TIP", region: "east" },
+        { name: "PHIFE DAWG", region: "east" }, { name: "A TRIBE CALLED QUEST", region: "east" }, { name: "BLACK MOON", region: "east" },
+        { name: "SMIF N WESSUN", region: "east" }, { name: "HELTAH SKELTAH", region: "east" }, { name: "BOOT CAMP CLIK", region: "east" },
+        { name: "BUCKSHOT", region: "east" }, { name: "TEK", region: "east" }, { name: "STEELO", region: "east" },
+        { name: "DE LA SOUL", region: "east" }, { name: "POSDNUS", region: "east" }, { name: "DAVE", region: "east" },
+        { name: "MASEO", region: "east" }, { name: "JUNGLE BROTHERS", region: "east" }, { name: "AFRIKA BABATUNDA", region: "east" },
+        { name: "QUEEN LATIFAH", region: "east" }, { name: "MONIE LOVE", region: "east" }, { name: "BLACK SHEEP", region: "east" },
+        { name: "BRAND NUBIAN", region: "east" }, { name: "CHUBB ROCK", region: "east" }, { name: "DAS EFX", region: "east" },
+        { name: "FU SCHNICKENS", region: "east" }, { name: "ARTIFACTS", region: "east" }, { name: "KOOL G RAP", region: "east" },
+        { name: "CAPONE", region: "east" }, { name: "NOREGA", region: "east" }, { name: "LEADERS OF THE NEW SCHOOL", region: "east" },
+        { name: "CAMP LO", region: "east" }, { name: "THE BEATNUTS", region: "east" }, { name: "AKINYELE", region: "east" },
+        { name: "MF DOOM", region: "east", specialCase: "ALL CAPS" },
+        { name: "TUPAC", region: "west" }, { name: "ICE CUBE", region: "west" }, { name: "SNOOP DOGG", region: "west" },
+        { name: "DR DRE", region: "west" }, { name: "E 40", region: "west" }, { name: "TOO SHORT", region: "west" },
+        { name: "MC EIHT", region: "west" }, { name: "DJ QUIK", region: "west" }, { name: "SPICE 1", region: "west" },
+        { name: "B REAL", region: "west" }, { name: "KURUPT", region: "west" }, { name: "DAZ DILLINGER", region: "west" },
+        { name: "NATE DOGG", region: "west" }, { name: "WARREN G", region: "west" }, { name: "THA DOGG POUND", region: "west" },
+        { name: "XZIBIT", region: "west" }, { name: "COOLIO", region: "west" }, { name: "SOULS OF MISCHIEF", region: "west" },
+        { name: "DEL THA FUNKEE HOMOSAPIEN", region: "west" }, { name: "THE PHARCYDE", region: "west" }, { name: "YOUNG MC", region: "west" },
+        { name: "LIVING LEGENDS", region: "west" }, { name: "VISIONARIES", region: "west" }, { name: "THA LIKTS", region: "west" },
+        { name: "OUTKAST", region: "south" }, { name: "BIG BOI", region: "south" }, { name: "ANDRE 3000", region: "south" },
+        { name: "GOODIE MOB", region: "south" }, { name: "CEELO GREEN", region: "south" }, { name: "SCARFACE", region: "south" },
+        { name: "WILLIE D", region: "south" }, { name: "UGK", region: "south" }, { name: "BUN B", region: "south" },
+        { name: "PIMP C", region: "south" }, { name: "8BALL AND MJG", region: "south" }, { name: "MASTER P", region: "south" },
+        { name: "MYSTIKAL", region: "south" }, { name: "GETO BOYS", region: "south" }, { name: "KRIS KROSS", region: "south" },
+        { name: "Z RO", region: "south" }, { name: "DEVIN THE DUDE", region: "south" },
+        { name: "EMINEM", region: "midwest" }, { name: "COMMON", region: "midwest" }, { name: "SLUM VILLAGE", region: "midwest" },
+        { name: "TWISTA", region: "midwest" }, { name: "BONE THUGS N HARMONY", region: "midwest" }, { name: "KRAYZIE BONE", region: "midwest" },
+        { name: "ATMOSPHERE", region: "midwest" }, { name: "EYEDEA", region: "midwest" }
+    ];
+
+    const REGION_ICONS = { east: "🗽", west: "🎤", south: "🍑", midwest: "🚗" };
+    const REGION_NAMES = { east: "EAST COAST", west: "WEST COAST", south: "SOUTH", midwest: "MIDWEST" };
+    const ROAST_MESSAGES = ["🔥 YOU DON'T KNOW SHIT.", "🎤 STICK TO COMMERCIAL RADIO.", "🐅 WU-TANG? WEAK.", "🗽 GO BACK TO SUBURBS.", "💀 YOU GOT BODIED."];
+    const WIN_MESSAGES = ["🎤 YEAHHH!", "🐅 WU-TANG!", "🔥 SPIT FIRE!", "🏆 LEGENDARY!"];
+
+    // État du jeu
+    let currentRapper, currentWords = [], revealedIdx = [], solutionPlain = "";
+    let currentLives = 3, totalScore = 0, playerName = "";
+    let gameActive = true, waitingTransition = false;
+    let freeGuessUsed = false, indicesUsed = 0, transitionTimer = null;
+    let achievements = { firstWin: false };
+    let hallOfFame = [];
+
+    // Fonctions utilitaires
+    function loadHOF() { const s = localStorage.getItem("HOF_WHO_DAT"); hallOfFame = s ? JSON.parse(s) : []; renderHOF(); }
+    function saveHOF() { localStorage.setItem("HOF_WHO_DAT", JSON.stringify(hallOfFame.slice(0,8))); renderHOF(); }
+    function addScoreToHOF(name, score) { if(name && score>0) hallOfFame.push({ name: name.toUpperCase(), score, date: new Date().toISOString().slice(0,10) });
+        hallOfFame.sort((a,b)=>b.score-a.score); if(hallOfFame.length>8) hallOfFame.pop(); saveHOF(); }
+    function renderHOF() { const c = document.getElementById("hallOfFameList"); if(!c) return; if(!hallOfFame.length) { c.innerHTML="<span>⚡ NO LEGENDS YET ⚡</span>"; return; }
+        let html=""; hallOfFame.forEach((e,i)=> html+=`<div>${i+1}. ${e.name}</div><div style="text-align:right">${e.score} pts</div>`); c.innerHTML=html; }
+
+    function getRandomRapper() { return RAPPERS_DB[Math.floor(Math.random() * RAPPERS_DB.length)]; }
+    function splitWords(str) { return str.split(' ').filter(w=>w.length); }
+    function globalIndex(word, offset) { let idx=0; for(let w of currentWords) { if(w===word) return idx+offset; idx+=w.length; } return -1; }
+
+    // Animation flash
+    function flashScreen(color) { document.querySelector(".arcade-panel").classList.add(`flash-${color}`); setTimeout(()=> document.querySelector(".arcade-panel").classList.remove(`flash-${color}`), 400); }
+
+    // Toast succès
+    function showAchievementToast(text) {
+        const toast = document.createElement('div'); toast.className = 'toast-achievement'; toast.innerText = `🏆 ${text} 🏆`;
+        document.body.appendChild(toast); setTimeout(()=> toast.remove(), 2000);
+        flashScreen('gold');
+    }
+
+    // Points flottants
+    function showFloatingPoints(points, x, y) {
+        const el = document.createElement('div'); el.className = 'floating-points'; el.innerText = `+${points}`;
+        el.style.left = x + 'px'; el.style.top = y + 'px';
+        document.body.appendChild(el); setTimeout(()=> el.remove(), 1000);
+    }
+
+    // Animation de pop sur toutes les lettres (victoire)
+    function animateVictoryLetters() {
+        const tiles = document.querySelectorAll('.letter-tile');
+        tiles.forEach((tile, idx) => { setTimeout(() => { tile.classList.add('letter-pop'); setTimeout(() => tile.classList.remove('letter-pop'), 300); }, idx * 40); });
+    }
+
+    // Secousse rouge sur défaite du round
+    function shakeWordBlocks() {
+        const blocks = document.querySelectorAll('.word-block');
+        blocks.forEach(block => { block.classList.add('shake-red'); setTimeout(() => block.classList.remove('shake-red'), 400); });
+    }
+
+    // Affichage graphique du mot
+    function buildDisplay(forcePlain=false) {
+        const container = document.getElementById("wordDisplayArea");
+        if(!container) return;
+        let html = `<div class="graffiti-words-container">`;
+        for(let w of currentWords) {
+            html += `<div class="word-block">`;
+            for(let i=0; i<w.length; i++) {
+                const gIdx = globalIndex(w,i);
+                const revealed = revealedIdx.includes(gIdx);
+                let cls = "letter-tile";
+                if(forcePlain) cls += " defeat-sad";
+                else if(revealed) cls += " revealed";
+                html += `<span class="${cls}">${revealed ? w[i] : '_'}</span>`;
+            }
+            html += `</div>`;
+        }
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function updateUI() {
+        buildDisplay(false);
+        const remain = solutionPlain.length - revealedIdx.length;
+        document.getElementById("lettersHint").innerHTML = remain===0 ? "🎤 ALL LETTERS TAGGED! SPIT THE NAME!" : `🎧 ${revealedIdx.length} LETTER(S) TAGGED • ${remain} TO GO`;
+        document.getElementById("livesLeft").innerText = currentLives;
+        document.getElementById("indicesLeft").innerText = Math.max(0, 3 - indicesUsed);
+        document.getElementById("totalScoreValue").innerText = totalScore;
+        document.getElementById("regionIcon").innerHTML = currentRapper ? `${REGION_ICONS[currentRapper.region]} ${REGION_NAMES[currentRapper.region]}` : "🌍 UNKNOWN";
+    }
+
+    function revealRandomLetter() {
+        const hidden = [];
+        for(let i=0;i<solutionPlain.length;i++) if(!revealedIdx.includes(i)) hidden.push(i);
+        if(hidden.length===0) return false;
+        const rand = hidden[Math.floor(Math.random()*hidden.length)];
+        revealedIdx.push(rand);
+        return true;
+    }
+
+    function startNewRound() {
+        if(transitionTimer) clearTimeout(transitionTimer);
+        currentRapper = getRandomRapper();
+        currentWords = splitWords(currentRapper.name);
+        solutionPlain = currentWords.join('');
+        revealedIdx = [];
+        if(solutionPlain.length > 0) revealedIdx.push(0);
+        indicesUsed = 0;
+        freeGuessUsed = false;
+        gameActive = true;
+        waitingTransition = false;
+        updateUI();
+        document.getElementById("roastBox").classList.add("hidden");
+        document.getElementById("gameMessage").innerHTML = "🎙️ NEW ROUND • FIRST LETTER GIVEN • FIRST GUESS FREE";
+        document.getElementById("playerGuess").value = "";
+        document.getElementById("submitGuess").disabled = false;
+        document.getElementById("tellMeMo").disabled = false;
+    }
+
+    function failRound() {
+        if(!gameActive || waitingTransition) return;
+        gameActive = false; waitingTransition = true;
+        const roast = ROAST_MESSAGES[Math.floor(Math.random()*ROAST_MESSAGES.length)];
+        document.getElementById("roastBox").innerHTML = `💀 ${roast} 💀`;
+        document.getElementById("roastBox").classList.remove("hidden");
+        document.getElementById("gameMessage").innerHTML = `💀 YOU FAILED • THE WORD WAS "${currentRapper.name}" 💀`;
+        // Révéler toutes les lettres
+        for(let i=0;i<solutionPlain.length;i++) if(!revealedIdx.includes(i)) revealedIdx.push(i);
+        buildDisplay(true);
+        shakeWordBlocks();
+        flashScreen('red');
+        currentLives--;
+        updateUI();
+        if(currentLives <= 0) gameOver();
+        else transitionTimer = setTimeout(() => startNewRound(), 3000);
+    }
+
+    function winRound(points) {
+        if(!gameActive || waitingTransition) return;
+        totalScore += points;
+        updateUI();
+        const msg = WIN_MESSAGES[Math.floor(Math.random()*WIN_MESSAGES.length)];
+        document.getElementById("gameMessage").innerHTML = `🏆 ${msg} +${points} POINTS 🏆`;
+        // Révéler toutes les lettres restantes
+        for(let i=0;i<solutionPlain.length;i++) if(!revealedIdx.includes(i)) revealedIdx.push(i);
+        buildDisplay(false);
+        animateVictoryLetters();
+        flashScreen('green');
+        // Points flottants à côté du score
+        const scoreRect = document.querySelector(".score-board").getBoundingClientRect();
+        showFloatingPoints(points, scoreRect.right + 10, scoreRect.top);
+        gameActive = false; waitingTransition = true;
+        if(points===5 && !achievements.firstWin) {
+            achievements.firstWin = true;
+            showAchievementToast("FIRST BLOOD");
+            document.getElementById("achievementsContainer").innerHTML = '<div class="achieve unlocked">🏆 FIRST BLOOD</div>';
+        }
+        transitionTimer = setTimeout(() => startNewRound(), 3000);
+    }
+
+    function loseLifeForWrongGuess() {
+        if(!gameActive || waitingTransition) return;
+        currentLives--;
+        updateUI();
+        flashScreen('red');
+        document.querySelector(".arcade-panel").classList.add("life-flash");
+        setTimeout(()=>document.querySelector(".arcade-panel").classList.remove("life-flash"),300);
+        if(currentLives <= 0) gameOver();
+        else document.getElementById("gameMessage").innerHTML = "❌ WRONG! -1 LIFE";
+    }
+
+    function gameOver() {
+        gameActive = false; waitingTransition = true;
+        addScoreToHOF(playerName, totalScore);
+        document.getElementById("gameMessage").innerHTML = `💀 GAME OVER • FINAL SCORE ${totalScore} 💀`;
+        flashScreen('red');
+        setTimeout(()=> { if(confirm("GAME OVER. START NEW SESSION?")) location.reload(); }, 500);
+    }
+
+    function submitGuess() {
+        if(!gameActive || waitingTransition) return;
+        let guess = document.getElementById("playerGuess").value.trim();
+        if(guess==="") { document.getElementById("gameMessage").innerHTML = "SPIT SOMETHING!"; return; }
+        let correct = false;
+        if(currentRapper.specialCase === "ALL CAPS" && currentRapper.name === "MF DOOM") {
+            if(guess === "MF DOOM") correct = true;
+            else document.getElementById("gameMessage").innerHTML = "❌ ALL CAPS WHEN YOU SPELL THE MAN'S NAME!";
+        } else {
+            if(guess.toUpperCase() === currentRapper.name.toUpperCase()) correct = true;
+        }
+        if(correct) {
+            let points = (revealedIdx.length === 1 && !freeGuessUsed) ? 5 : (currentLives===3?3:currentLives===2?2:1);
+            winRound(points);
+        } else {
+            if(!freeGuessUsed) { freeGuessUsed = true; document.getElementById("gameMessage").innerHTML = "⚠️ FREE GUESS USED • NEXT MISTAKE COSTS A LIFE"; }
+            else loseLifeForWrongGuess();
+        }
+        document.getElementById("playerGuess").value = "";
+    }
+
+    function tellMeMo() {
+        if(!gameActive || waitingTransition) return;
+        if(indicesUsed >= 3) { failRound(); return; }
+        const success = revealRandomLetter();
+        if(success) { indicesUsed++; updateUI(); document.getElementById("gameMessage").innerHTML = `🔊 TELL ME MO'... (${indicesUsed}/3)`; }
+        else document.getElementById("gameMessage").innerHTML = "⚠️ NO MORE HIDDEN LETTERS! SPIT THE NAME!";
+    }
+
+    function askName() {
+        let n = prompt("ENTER YOUR ARCADE NAME", "MC");
+        if(!n) n = "MC";
+        playerName = n.trim().toUpperCase().slice(0,20);
+        document.getElementById("gameMessage").innerHTML = `⚡ YO ${playerName}! READY TO SPIT? ⚡`;
+    }
+
+    // Événements
+    document.getElementById("submitGuess").onclick = submitGuess;
+    document.getElementById("tellMeMo").onclick = tellMeMo;
+    document.getElementById("playerGuess").addEventListener("keypress", (e)=>{ if(e.key==="Enter") submitGuess(); });
+
+    window.onload = () => { askName(); loadHOF(); startNewRound(); };
+</script>
+</body>
+</html>
